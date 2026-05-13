@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大喜利道場 — かわいい着物</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg:            #fef5f0;
+      --bg2:           #fff8fc;
+      --sakura:        #e8879f;
+      --sakura-hi:     #f4acc0;
+      --sakura-pale:   #fce8ef;
+      --sakura-deep:   #c0506c;
+      --matcha:        #5a8c62;
+      --matcha-hi:     #7ab07e;
+      --matcha-pale:   #dff0df;
+      --fuji:          #9070b8;
+      --fuji-hi:       #b898d8;
+      --fuji-pale:     #ede0f8;
+      --mustard:       #c09028;
+      --cream:         #fdf0dc;
+      --ink:           #2c1a0c;
+      --ink-mid:       #5c3820;
+      --ink-dim:       #9a7050;
+      --white:         #fffef8;
+      --sh-pink:       rgba(232,135,159,.18);
+      --sh-soft:       rgba(44,26,12,.06);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100svh;
+      overflow-x: hidden;
+    }
+
+    /* ─── 青海波 背景 ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='44'%3E%3Cellipse cx='25' cy='44' rx='26' ry='23' fill='none' stroke='%23e8879f' stroke-width='.5' opacity='.3'/%3E%3Cellipse cx='0' cy='22' rx='26' ry='23' fill='none' stroke='%23e8879f' stroke-width='.5' opacity='.3'/%3E%3Cellipse cx='50' cy='22' rx='26' ry='23' fill='none' stroke='%23e8879f' stroke-width='.5' opacity='.3'/%3E%3Cellipse cx='25' cy='0' rx='26' ry='23' fill='none' stroke='%23e8879f' stroke-width='.5' opacity='.3'/%3E%3C/svg%3E");
+      opacity: .13;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(252,220,235,.5) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── 花びら ─── */
+    .petal {
+      position: fixed;
+      border-radius: 150% 0 150% 0;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform, opacity;
+      animation: fallPetal linear infinite;
+    }
+    @keyframes fallPetal {
+      0%   { transform: translateY(-6vh) rotate(0deg)   translateX(0);            opacity: 0; }
+      7%   { opacity: .9; }
+      50%  { transform: translateY(52vh) rotate(360deg) translateX(var(--sway)); opacity: .75; }
+      93%  { opacity: .5; }
+      100% { transform: translateY(106vh) rotate(720deg) translateX(0);           opacity: 0; }
+    }
+
+    /* ─── レイアウト ─── */
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 0 1.1rem 5rem;
+    }
+
+    /* ─── ヘッダー ─── */
+    header {
+      padding: 1.6rem 0 1.8rem;
+      text-align: center;
+      position: relative;
+    }
+
+    /* 着物の帯ライン */
+    .obi {
+      position: absolute;
+      top: 0; left: -1.1rem; right: -1.1rem;
+      height: 9px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--sakura)    0px,   var(--sakura)    28px,
+        var(--fuji-hi)  28px,  var(--fuji-hi)  56px,
+        var(--matcha-hi) 56px, var(--matcha-hi) 84px,
+        var(--cream)    84px,  var(--cream)    112px
+      );
+    }
+
+    /* 扇子 */
+    .fan { position: absolute; top: 1.2rem; width: 62px; height: 62px; }
+    .fan-l { left: 0; }
+    .fan-r { right: 0; transform: scaleX(-1); }
+
+    .site-title {
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: clamp(2.5rem, 8.5vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: .14em;
+      line-height: 1;
+      background: linear-gradient(145deg, var(--sakura-deep) 0%, var(--sakura) 35%, var(--fuji) 65%, var(--sakura-deep) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 2px 8px rgba(192,80,108,.2));
+      animation: titleIn .85s cubic-bezier(.2,0,.4,1) both;
+    }
+    @keyframes titleIn {
+      from { opacity: 0; transform: translateY(-14px) scale(.96); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .site-sub {
+      margin-top: .5rem;
+      font-size: .78rem;
+      letter-spacing: .5em;
+      color: var(--matcha);
+      animation: fadeUp .85s .22s ease-out both;
+    }
+
+    /* 花飾り */
+    .blossom-row {
+      display: flex; justify-content: center; align-items: center;
+      gap: .6rem;
+      margin: .65rem 0;
+      animation: fadeUp .85s .38s ease-out both;
+    }
+    .blossom-row span {
+      font-size: 1.3rem;
+      display: inline-block;
+      animation: sway 3.5s ease-in-out infinite;
+    }
+    .blossom-row span:nth-child(2) { animation-delay: .7s; color: var(--fuji-hi); }
+    .blossom-row span:nth-child(3) { animation-delay: 1.4s; color: var(--matcha-hi); }
+    @keyframes sway {
+      0%,100% { transform: rotate(-12deg) scale(1); }
+      50%     { transform: rotate(12deg) scale(1.1); }
+    }
+
+    .header-rule {
+      margin: 0 auto;
+      width: 60%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--sakura-hi), var(--fuji-hi), var(--sakura-hi), transparent);
+      border-radius: 1px;
+      animation: fadeUp .85s .5s ease-out both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ─── タブバー ─── */
+    .tabs {
+      display: flex;
+      background: var(--white);
+      border: 1.5px solid rgba(232,135,159,.22);
+      border-bottom: 2.5px solid var(--sakura-hi);
+      border-radius: 14px 14px 0 0;
+      overflow: hidden;
+      box-shadow: 0 3px 14px var(--sh-pink);
+      margin-bottom: 1.3rem;
+      animation: fadeUp .85s .58s ease-out both;
+    }
+    .tab-btn {
+      flex: 1;
+      background: none; border: none;
+      color: var(--ink-dim);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-size: .8rem;
+      letter-spacing: .1em;
+      padding: .78rem .3rem;
+      cursor: pointer;
+      position: relative;
+      transition: color .22s, background .22s;
+    }
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      bottom: -2.5px;
+      left: 50%; right: 50%;
+      height: 3px;
+      background: var(--sakura-deep);
+      border-radius: 3px 3px 0 0;
+      transition: left .26s, right .26s;
+    }
+    .tab-btn.active { color: var(--sakura-deep); background: var(--sakura-pale); font-weight: 700; }
+    .tab-btn.active::after { left: 0; right: 0; }
+    .tab-btn:hover:not(.active) { color: var(--ink-mid); background: rgba(252,232,239,.55); }
+
+    /* ─── タブパネル ─── */
+    .tab-panel { display: none; animation: panelIn .28s ease-out; }
+    .tab-panel.active { display: block; }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    /* ─── カード ─── */
+    .card {
+      background: var(--white);
+      border: 1.5px solid rgba(232,135,159,.18);
+      border-radius: 16px;
+      padding: 1.4rem 1.4rem;
+      margin-bottom: 1.1rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 3px 18px var(--sh-soft), 0 1px 4px var(--sh-pink);
+      transition: box-shadow .22s, border-color .22s;
+    }
+    .card:hover {
+      box-shadow: 0 6px 26px var(--sh-pink);
+      border-color: rgba(232,135,159,.38);
+    }
+
+    /* カードの色帯 */
+    .card-sakura { border-top: 4px solid var(--sakura); }
+    .card-matcha { border-top: 4px solid var(--matcha-hi); }
+    .card-fuji   { border-top: 4px solid var(--fuji-hi); }
+
+    .section-label {
+      font-size: .68rem;
+      letter-spacing: .42em;
+      color: var(--sakura-deep);
+      margin-bottom: .85rem;
+      display: flex; align-items: center; gap: .42rem;
+    }
+    .section-label::before { content: '✿'; font-size: .75rem; color: var(--sakura); }
+
+    /* ─── お題カード ─── */
+    #topic-card {
+      background: linear-gradient(145deg, #fffaf8 0%, var(--sakura-pale) 100%);
+      border-color: rgba(232,135,159,.28);
+    }
+    #topic-card::after {
+      content: '題';
+      position: absolute;
+      right: 1rem; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: 5.5rem; font-weight: 800;
+      color: var(--sakura);
+      opacity: .07;
+      pointer-events: none; line-height: 1;
+    }
+
+    #topic-text {
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: clamp(1.1rem, 3.8vw, 1.52rem);
+      font-weight: 700;
+      line-height: 1.78;
+      min-height: 3.5em;
+      display: flex; align-items: center;
+      color: var(--ink);
+      letter-spacing: .04em;
+    }
+    #topic-text.loading {
+      color: var(--ink-dim);
+      font-family: 'Noto Sans JP'; font-size: .95rem; font-weight: 300;
+    }
+
+    /* ─── ボタン ─── */
+    .btn-red {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: var(--sakura);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: .54rem 1.3rem;
+      font: 500 .85rem/1 'Noto Sans JP', sans-serif;
+      letter-spacing: .08em;
+      cursor: pointer;
+      box-shadow: 0 3px 14px rgba(232,135,159,.4);
+      transition: all .2s;
+    }
+    .btn-red:hover { background: var(--sakura-deep); transform: translateY(-1px); box-shadow: 0 5px 20px rgba(192,80,108,.35); }
+    .btn-red:active { transform: none; }
+    .btn-red:disabled { opacity: .38; pointer-events: none; }
+
+    .btn-gold {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: transparent;
+      color: var(--fuji);
+      border: 1.5px solid var(--fuji-hi);
+      border-radius: 999px;
+      padding: .52rem 1.2rem;
+      font: 400 .85rem/1 'Noto Sans JP', sans-serif;
+      letter-spacing: .08em;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-gold:hover { background: var(--fuji-pale); transform: translateY(-1px); }
+    .btn-gold:active { transform: none; }
+    .btn-gold.lit { background: var(--fuji-pale); color: var(--fuji); border-color: var(--fuji); font-weight: 700; }
+
+    .btn-ghost {
+      background: none;
+      border: 1.5px solid rgba(44,26,12,.14);
+      color: var(--ink-dim);
+      border-radius: 999px;
+      padding: .38rem .88rem;
+      font: 400 .78rem/1 'Noto Sans JP', sans-serif;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-ghost:hover { border-color: rgba(44,26,12,.3); color: var(--ink-mid); }
+    .btn-ghost.danger:hover { border-color: var(--sakura-deep); color: var(--sakura-deep); }
+
+    /* ─── 回答入力 ─── */
+    .input-row { display: flex; align-items: flex-end; gap: .7rem; }
+
+    #answer-input {
+      flex: 1; min-width: 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid rgba(90,140,98,.38);
+      outline: none;
+      font: 400 1.05rem 'Noto Sans JP', sans-serif;
+      color: var(--ink);
+      caret-color: var(--matcha);
+      padding: .35rem .15rem .45rem;
+      transition: border-color .22s;
+    }
+    #answer-input::placeholder { color: var(--ink-dim); opacity: .5; }
+    #answer-input:focus { border-bottom-color: var(--matcha); }
+
+    .btn-voice {
+      width: 42px; height: 42px; flex-shrink: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(90,140,98,.38);
+      background: transparent;
+      color: var(--matcha);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .btn-voice:hover { background: var(--matcha-pale); border-color: var(--matcha-hi); }
+    .btn-voice.recording { background: var(--sakura-deep); border-color: var(--sakura-deep); color: #fff; animation: pulse 1s infinite; }
+    .btn-voice.hidden { display: none; }
+    @keyframes pulse { 50% { transform: scale(1.1); } }
+
+    .btn-submit {
+      width: 100%; margin-top: 1.4rem;
+      padding: .9rem;
+      background: linear-gradient(135deg, var(--sakura-deep) 0%, var(--sakura) 50%, var(--sakura-deep) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font: 700 1.1rem 'Shippori Mincho B1', serif;
+      letter-spacing: .45em;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(192,80,108,.32), 0 1px 0 rgba(255,255,255,.3) inset;
+      transition: all .22s;
+      position: relative; overflow: hidden;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 20%, rgba(255,255,255,.22) 50%, transparent 80%);
+      transform: translateX(-100%);
+      transition: transform .42s;
+    }
+    .btn-submit:hover::before { transform: translateX(100%); }
+    .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 7px 28px rgba(192,80,108,.42); }
+    .btn-submit:active { transform: none; }
+    .btn-submit:disabled { opacity: .38; pointer-events: none; }
+
+    /* ─── 採点結果 ─── */
+    #result-panel { display: none; }
+    #result-panel.show { display: block; }
+
+    .result-card {
+      background: linear-gradient(145deg, var(--white) 0%, var(--fuji-pale) 100%);
+      border: 1.5px solid rgba(144,112,184,.3);
+      border-radius: 16px;
+      padding: 2rem 1.5rem 1.5rem;
+      text-align: center;
+      position: relative; overflow: hidden;
+      box-shadow: 0 5px 28px rgba(144,112,184,.18);
+      animation: resultIn .48s cubic-bezier(.2,.8,.4,1) both;
+    }
+    @keyframes resultIn {
+      from { opacity: 0; transform: scale(.95) translateY(12px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .result-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(232,135,159,.1) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* 小花装飾 */
+    .result-card::after {
+      content: '✿ ✿ ✿';
+      position: absolute;
+      top: .8rem; left: 50%;
+      transform: translateX(-50%);
+      font-size: .8rem;
+      color: var(--sakura-hi);
+      letter-spacing: .5rem;
+      pointer-events: none;
+    }
+
+    .score-display { display: flex; flex-direction: column; align-items: center; gap: .9rem; margin-bottom: 1.3rem; padding-top: 1rem; }
+
+    .score-ring { position: relative; width: 148px; height: 148px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring .track { fill: none; stroke: var(--fuji-pale); stroke-width: 11; }
+    .score-ring .arc {
+      fill: none;
+      stroke: var(--sakura);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 376.99;
+      stroke-dashoffset: 376.99;
+      transition: stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1), stroke .35s;
+      filter: drop-shadow(0 0 7px rgba(232,135,159,.55));
+    }
+    .score-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .score-num {
+      font: 800 3rem/1 'Shippori Mincho B1', serif;
+      color: var(--sakura-deep);
+    }
+    .score-unit { font-size: .68rem; color: var(--ink-dim); margin-top: .15rem; }
+
+    .score-rank { font: 700 1.4rem 'Shippori Mincho B1', serif; letter-spacing: .07em; color: var(--ink-mid); }
+
+    .result-comment {
+      font-size: .9rem; line-height: 1.85;
+      color: var(--ink-mid);
+      background: rgba(255,255,255,.6);
+      border-radius: 10px;
+      border-left: 3px solid var(--sakura-hi);
+      padding: .85rem 1rem .85rem 1.5rem;
+      text-align: left;
+      position: relative;
+    }
+    .result-comment::before {
+      content: '〝';
+      position: absolute; left: .3rem; top: .5rem;
+      font-family: 'Shippori Mincho B1', serif;
+      font-size: 1.5rem;
+      color: var(--sakura); opacity: .65;
+      line-height: 1;
+    }
+
+    .result-actions { margin-top: 1rem; display: flex; justify-content: center; gap: .8rem; }
+
+    /* ─── リスト共通 ─── */
+    .list-controls { display: flex; justify-content: flex-end; gap: .6rem; margin-bottom: 1rem; }
+    .item-list { display: flex; flex-direction: column; gap: .6rem; }
+
+    .history-item, .fav-item {
+      background: var(--white);
+      border: 1.5px solid rgba(232,135,159,.16);
+      border-radius: 13px;
+      padding: .9rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: .28rem .7rem;
+      animation: slideIn .28s ease-out both;
+      box-shadow: 0 2px 10px var(--sh-soft);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .history-item:hover { border-color: rgba(232,135,159,.38); box-shadow: 0 4px 18px var(--sh-pink); }
+
+    .fav-item {
+      background: linear-gradient(135deg, var(--white) 0%, var(--fuji-pale) 100%);
+      border-color: rgba(144,112,184,.18);
+    }
+    .fav-item:hover { border-color: rgba(144,112,184,.4); box-shadow: 0 4px 18px rgba(144,112,184,.15); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-7px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .item-topic { font-size: .7rem; color: var(--ink-dim); grid-column: 1 / -1; }
+    .item-answer { font-size: .9rem; font-weight: 500; color: var(--ink); align-self: center; }
+    .item-meta { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; grid-row: 2 / 4; }
+    .item-score { font: 700 1.25rem 'Shippori Mincho B1', serif; color: var(--sakura-deep); }
+
+    .btn-fav-star {
+      background: none; border: none; cursor: pointer;
+      font-size: 1.15rem; padding: 2px;
+      transition: transform .16s;
+      line-height: 1;
+    }
+    .btn-fav-star:hover { transform: scale(1.38); }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--ink-dim);
+      font-size: .9rem;
+      letter-spacing: .24em;
+      padding: 3.5rem 0;
+    }
+
+    /* ─── グラフ ─── */
+    .chart-wrap { position: relative; height: 240px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .8rem; margin-top: 1.1rem;
+    }
+    .stat-box {
+      background: var(--sakura-pale);
+      border: 1.5px solid rgba(232,135,159,.22);
+      border-radius: 12px;
+      padding: .9rem .6rem;
+      text-align: center;
+    }
+    .stat-label { font-size: .65rem; letter-spacing: .2em; color: var(--ink-dim); margin-bottom: .3rem; }
+    .stat-val { font: 700 1.5rem 'Shippori Mincho B1', serif; color: var(--sakura-deep); }
+
+    /* ─── トースト ─── */
+    #toast {
+      position: fixed; bottom: 1.8rem; left: 50%;
+      transform: translateX(-50%) translateY(56px);
+      background: var(--ink);
+      color: var(--cream);
+      padding: .6rem 1.4rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      opacity: 0;
+      transition: transform .26s, opacity .26s;
+      pointer-events: none;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 6px 22px rgba(44,26,12,.22);
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    /* ─── レスポンシブ ─── */
+    @media (max-width: 480px) {
+      .app { padding: 0 .8rem 4rem; }
+      .fan { width: 46px; height: 46px; }
+      .score-ring { width: 120px; height: 120px; }
+      .score-num { font-size: 2.4rem; }
+      .stats-row { gap: .5rem; }
+      .stat-val { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── ヘッダー ── -->
+  <header>
+    <div class="obi"></div>
+
+    <!-- 扇子 左（桜・抹茶・藤のパステル） -->
+    <svg class="fan fan-l" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,64 L0,6 A58,58,0,0,1,14,8 Z"   fill="#f4acc0" opacity=".85"/>
+      <path d="M0,64 L14,8 A58,58,0,0,1,27,14 Z"  fill="#fffcf8" opacity=".9"/>
+      <path d="M0,64 L27,14 A58,58,0,0,1,38,24 Z" fill="#b8d8c0" opacity=".85"/>
+      <path d="M0,64 L38,24 A58,58,0,0,1,46,36 Z" fill="#fffcf8" opacity=".9"/>
+      <path d="M0,64 L46,36 A58,58,0,0,1,52,50 Z" fill="#d8c0f0" opacity=".85"/>
+      <path d="M0,64 L52,50 A58,58,0,0,1,55,64 Z" fill="#fffcf8" opacity=".9"/>
+      <line x1="0" y1="64" x2="0"  y2="6"  stroke="#e8879f" stroke-width="1"   opacity=".7"/>
+      <line x1="0" y1="64" x2="14" y2="8"  stroke="#e8879f" stroke-width=".9"  opacity=".7"/>
+      <line x1="0" y1="64" x2="27" y2="14" stroke="#e8879f" stroke-width=".9"  opacity=".7"/>
+      <line x1="0" y1="64" x2="38" y2="24" stroke="#e8879f" stroke-width=".9"  opacity=".7"/>
+      <line x1="0" y1="64" x2="46" y2="36" stroke="#e8879f" stroke-width=".9"  opacity=".7"/>
+      <line x1="0" y1="64" x2="52" y2="50" stroke="#e8879f" stroke-width=".9"  opacity=".7"/>
+      <line x1="0" y1="64" x2="55" y2="64" stroke="#e8879f" stroke-width=".9"  opacity=".7"/>
+      <path d="M0,6 A58,58,0,0,1,55,64" stroke="#e8879f" stroke-width="1.4" fill="none" opacity=".75"/>
+      <circle cx="0" cy="64" r="3" fill="#e8879f" opacity=".9"/>
+    </svg>
+
+    <!-- 扇子 右（同形・CSS mirrorで反転） -->
+    <svg class="fan fan-r" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,64 L0,6 A58,58,0,0,1,14,8 Z"   fill="#f4acc0" opacity=".85"/>
+      <path d="M0,64 L14,8 A58,58,0,0,1,27,14 Z"  fill="#fffcf8" opacity=".9"/>
+      <path d="M0,64 L27,14 A58,58,0,0,1,38,24 Z" fill="#b8d8c0" opacity=".85"/>
+      <path d="M0,64 L38,24 A58,58,0,0,1,46,36 Z" fill="#fffcf8" opacity=".9"/>
+      <path d="M0,64 L46,36 A58,58,0,0,1,52,50 Z" fill="#d8c0f0" opacity=".85"/>
+      <path d="M0,64 L52,50 A58,58,0,0,1,55,64 Z" fill="#fffcf8" opacity=".9"/>
+      <line x1="0" y1="64" x2="0"  y2="6"  stroke="#e8879f" stroke-width="1"  opacity=".7"/>
+      <line x1="0" y1="64" x2="14" y2="8"  stroke="#e8879f" stroke-width=".9" opacity=".7"/>
+      <line x1="0" y1="64" x2="27" y2="14" stroke="#e8879f" stroke-width=".9" opacity=".7"/>
+      <line x1="0" y1="64" x2="38" y2="24" stroke="#e8879f" stroke-width=".9" opacity=".7"/>
+      <line x1="0" y1="64" x2="46" y2="36" stroke="#e8879f" stroke-width=".9" opacity=".7"/>
+      <line x1="0" y1="64" x2="52" y2="50" stroke="#e8879f" stroke-width=".9" opacity=".7"/>
+      <line x1="0" y1="64" x2="55" y2="64" stroke="#e8879f" stroke-width=".9" opacity=".7"/>
+      <path d="M0,6 A58,58,0,0,1,55,64" stroke="#e8879f" stroke-width="1.4" fill="none" opacity=".75"/>
+      <circle cx="0" cy="64" r="3" fill="#e8879f" opacity=".9"/>
+    </svg>
+
+    <h1 class="site-title">大喜利道場</h1>
+    <p class="site-sub">か わ い い 着 物</p>
+
+    <!-- 揺れる花 -->
+    <div class="blossom-row">
+      <span style="color:var(--sakura)">✿</span>
+      <span>✿</span>
+      <span style="color:var(--sakura)">✿</span>
+    </div>
+
+    <div class="header-rule"></div>
+  </header>
+
+  <!-- ── タブ ── -->
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="answer"    onclick="switchTab('answer')"   >回　答</button>
+    <button class="tab-btn"        data-tab="history"   onclick="switchTab('history')"  >履　歴</button>
+    <button class="tab-btn"        data-tab="favorites" onclick="switchTab('favorites')">贔　屓</button>
+    <button class="tab-btn"        data-tab="graph"     onclick="switchTab('graph')"    >成　績</button>
+  </nav>
+
+  <!-- ── 回答パネル ── -->
+  <div class="tab-panel active" id="panel-answer" role="tabpanel">
+
+    <div class="card card-sakura" id="topic-card">
+      <div class="section-label">本 日 の お 題</div>
+      <div id="topic-text" class="loading">読 み 込 み 中 …</div>
+      <div style="margin-top:1.1rem">
+        <button class="btn-red" id="btn-new-topic" onclick="fetchTopic()">🎲 次のお題</button>
+      </div>
+    </div>
+
+    <div class="card card-matcha">
+      <div class="section-label" style="color:var(--matcha);"><span style="color:var(--matcha-hi)">✿</span> あ な た の 回 答</div>
+      <div class="input-row">
+        <input type="text" id="answer-input" placeholder="面白い回答をどうぞ…" maxlength="200" autocomplete="off"
+               onkeydown="if(event.key==='Enter')submitAnswer()" />
+        <button class="btn-voice" id="btn-voice" title="音声入力" onclick="toggleVoice()">🎤</button>
+      </div>
+      <button class="btn-submit" id="btn-submit" onclick="submitAnswer()">採　点　す　る</button>
+    </div>
+
+    <div id="result-panel">
+      <div class="result-card">
+        <div class="score-display">
+          <div class="score-ring">
+            <svg width="148" height="148" viewBox="0 0 148 148">
+              <circle class="track" cx="74" cy="74" r="60"/>
+              <circle class="arc"   cx="74" cy="74" r="60" id="score-arc"/>
+            </svg>
+            <div class="score-inner">
+              <span class="score-num" id="score-num">0</span>
+              <span class="score-unit">/ 100</span>
+            </div>
+          </div>
+          <div class="score-rank" id="score-rank"></div>
+        </div>
+        <div class="result-comment" id="result-comment"></div>
+        <div class="result-actions">
+          <button class="btn-gold" id="btn-fav-result" onclick="toggleFavResult()">☆ お気に入り</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 履歴パネル ── -->
+  <div class="tab-panel" id="panel-history" role="tabpanel">
+    <div class="list-controls">
+      <button class="btn-ghost danger" onclick="confirmReset()">🗑 全リセット</button>
+    </div>
+    <div id="history-list" class="item-list"></div>
+  </div>
+
+  <!-- ── 贔屓（お気に入り）パネル ── -->
+  <div class="tab-panel" id="panel-favorites" role="tabpanel">
+    <div class="list-controls">
+      <button class="btn-ghost danger" onclick="clearFavorites()">🗑 お気に入りを消す</button>
+    </div>
+    <div id="fav-list" class="item-list"></div>
+  </div>
+
+  <!-- ── 成績（グラフ）パネル ── -->
+  <div class="tab-panel" id="panel-graph" role="tabpanel">
+    <div class="card card-fuji">
+      <div class="section-label" style="color:var(--fuji)"><span style="color:var(--fuji-hi)">✿</span> ス コ ア の 推 移</div>
+      <div class="chart-wrap"><canvas id="score-chart"></canvas></div>
+    </div>
+    <div class="card card-sakura">
+      <div class="section-label">成 績 サ マ リ</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">最 高 得 点</div>
+          <div class="stat-val" id="stat-best">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">平 均 点</div>
+          <div class="stat-val" id="stat-avg">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">挑 戦 回 数</div>
+          <div class="stat-val" id="stat-count">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /.app -->
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  /* ── 定数 ── */
+  const HIST_KEY = 'ogiri_history_v1';
+  const FAV_KEY  = 'ogiri_favorites_v1';
+  const CIRC     = 2 * Math.PI * 60;
+
+  let currentTopic = '';
+  let lastResult   = null;
+  let recognition  = null;
+  let isRecording  = false;
+  let chart        = null;
+
+  /* ── 花びらを散らす ── */
+  (function spawnPetals() {
+    const colors = ['#f4b8c8','#f8d0e4','#e8c0e8','#fce8f0','#d8d0f0','#c8e8d0'];
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const size  = 7 + Math.random() * 9;
+      const sway  = (Math.random() > .5 ? 1 : -1) * (28 + Math.random() * 52);
+      Object.assign(p.style, {
+        left:              (Math.random() * 100) + 'vw',
+        width:             size + 'px',
+        height:            (size * 1.4) + 'px',
+        background:        `radial-gradient(ellipse at 40% 35%, #fff8fc, ${colors[Math.floor(Math.random() * colors.length)]})`,
+        animationDuration: (9 + Math.random() * 14) + 's',
+        animationDelay:    -(Math.random() * 22) + 's',
+        '--sway':          sway + 'px',
+        transform:         `rotate(${Math.random() * 360}deg)`,
+      });
+      document.body.appendChild(p);
+    }
+  })();
+
+  /* ── 音声入力 ── */
+  (function initVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { document.getElementById('btn-voice').classList.add('hidden'); return; }
+    recognition = new SR();
+    recognition.lang = 'ja-JP';
+    recognition.interimResults = true;
+    recognition.onresult = e => {
+      document.getElementById('answer-input').value =
+        Array.from(e.results).map(r => r[0].transcript).join('');
+    };
+    recognition.onend = () => {
+      isRecording = false;
+      document.getElementById('btn-voice').classList.remove('recording');
+    };
+    recognition.onerror = e => {
+      isRecording = false;
+      document.getElementById('btn-voice').classList.remove('recording');
+      if (e.error !== 'no-speech') showToast('音声入力エラー: ' + e.error);
+    };
+  })();
+
+  function toggleVoice() {
+    if (!recognition) return;
+    if (isRecording) { recognition.stop(); return; }
+    document.getElementById('answer-input').value = '';
+    recognition.start();
+    isRecording = true;
+    document.getElementById('btn-voice').classList.add('recording');
+  }
+
+  /* ── タブ ── */
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p =>
+      p.classList.toggle('active', p.id === 'panel-' + name));
+    if (name === 'history')   renderHistory();
+    if (name === 'favorites') renderFavorites();
+    if (name === 'graph')     renderGraph();
+  }
+
+  /* ── お題取得 ── */
+  async function fetchTopic() {
+    const el  = document.getElementById('topic-text');
+    const btn = document.getElementById('btn-new-topic');
+    el.textContent = '考 え 中 …';
+    el.className   = 'loading';
+    btn.disabled   = true;
+    document.getElementById('result-panel').classList.remove('show');
+
+    try {
+      const res = await fetch('/api/claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'generate_topic' }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const { topic } = await res.json();
+      currentTopic   = topic;
+      el.textContent = topic;
+      el.className   = '';
+    } catch (err) {
+      el.textContent = 'お題の取得に失敗しました';
+      el.className   = 'loading';
+      showToast('エラー: ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /* ── 採点 ── */
+  async function submitAnswer() {
+    const ansEl  = document.getElementById('answer-input');
+    const btn    = document.getElementById('btn-submit');
+    const answer = ansEl.value.trim();
+    if (!currentTopic) { showToast('まずお題を読み込んでください'); return; }
+    if (!answer)        { showToast('回答を入力してください'); return; }
+
+    btn.disabled    = true;
+    btn.textContent = '採 点 中 …';
+    document.getElementById('result-panel').classList.remove('show');
+
+    try {
+      const res = await fetch('/api/claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'evaluate_answer', topic: currentTopic, answer }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const { score, comment } = await res.json();
+      lastResult = { topic: currentTopic, answer, score, comment, date: new Date().toLocaleDateString('ja-JP') };
+      showResult(score, comment);
+      saveHistory({ topic: currentTopic, answer, score, date: lastResult.date });
+      ansEl.value = '';
+    } catch (err) {
+      showToast('エラー: ' + err.message);
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = '採　点　す　る';
+    }
+  }
+
+  /* ── 結果表示 ── */
+  function showResult(score, comment) {
+    const panel  = document.getElementById('result-panel');
+    const arc    = document.getElementById('score-arc');
+    const numEl  = document.getElementById('score-num');
+    const rankEl = document.getElementById('score-rank');
+    const commEl = document.getElementById('result-comment');
+    const favBtn = document.getElementById('btn-fav-result');
+
+    panel.classList.add('show');
+
+    /* アーク色（パステルテーマ） */
+    if (score >= 80) {
+      arc.style.stroke = '#c09028';
+      arc.style.filter = 'drop-shadow(0 0 9px rgba(192,144,40,.5))';
+      numEl.style.color = '#c09028';
+    } else if (score >= 50) {
+      arc.style.stroke = '#e8879f';
+      arc.style.filter = 'drop-shadow(0 0 9px rgba(232,135,159,.55))';
+      numEl.style.color = '#c0506c';
+    } else {
+      arc.style.stroke = '#b8a0b0';
+      arc.style.filter = 'none';
+      numEl.style.color = '#9a7050';
+    }
+
+    /* アニメーション */
+    arc.style.strokeDashoffset = CIRC;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      arc.style.strokeDashoffset = CIRC - (score / 100) * CIRC;
+    }));
+
+    /* カウントアップ */
+    let cur = 0;
+    const step = Math.max(1, Math.ceil(score / 45));
+    const tmr  = setInterval(() => {
+      cur = Math.min(cur + step, score);
+      numEl.textContent = cur;
+      if (cur >= score) clearInterval(tmr);
+    }, 28);
+
+    rankEl.textContent = getRank(score);
+    commEl.textContent = comment;
+
+    const isFav = isFavorited(lastResult);
+    favBtn.textContent = isFav ? '★ お気に入り済み' : '☆ お気に入り';
+    favBtn.classList.toggle('lit', isFav);
+
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function getRank(s) {
+    if (s >= 95) return '🌸 神の境地';
+    if (s >= 85) return '⭐ 笑いの達人';
+    if (s >= 70) return '😄 なかなかの腕前';
+    if (s >= 50) return '🙂 まずまず';
+    if (s >= 30) return '😅 修行が必要';
+    return '💦 出直してこい';
+  }
+
+  /* ── お気に入り ── */
+  function loadFavorites() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; }
+  }
+  function saveFavorites(list) { localStorage.setItem(FAV_KEY, JSON.stringify(list)); }
+
+  function isFavorited(item) {
+    return loadFavorites().some(f => f.answer === item.answer && f.topic === item.topic);
+  }
+
+  function toggleFavResult() {
+    if (!lastResult) return;
+    const favs = loadFavorites();
+    const idx  = favs.findIndex(f => f.answer === lastResult.answer && f.topic === lastResult.topic);
+    if (idx >= 0) {
+      favs.splice(idx, 1);
+      saveFavorites(favs);
+      document.getElementById('btn-fav-result').textContent = '☆ お気に入り';
+      document.getElementById('btn-fav-result').classList.remove('lit');
+      showToast('お気に入りから外しました');
+    } else {
+      favs.unshift({ ...lastResult });
+      saveFavorites(favs);
+      document.getElementById('btn-fav-result').textContent = '★ お気に入り済み';
+      document.getElementById('btn-fav-result').classList.add('lit');
+      showToast('🌸 お気に入りに追加しました');
+    }
+  }
+
+  function toggleFavFromHistory(idx) {
+    const hist = loadHistory();
+    const item = hist[idx];
+    const favs = loadFavorites();
+    const fi   = favs.findIndex(f => f.answer === item.answer && f.topic === item.topic);
+    if (fi >= 0) {
+      favs.splice(fi, 1);
+      showToast('お気に入りから外しました');
+    } else {
+      favs.unshift({ ...item });
+      showToast('🌸 お気に入りに追加しました');
+    }
+    saveFavorites(favs);
+    renderHistory();
+  }
+
+  function removeFavorite(idx) {
+    const favs = loadFavorites();
+    favs.splice(idx, 1);
+    saveFavorites(favs);
+    renderFavorites();
+    showToast('削除しました');
+  }
+
+  function clearFavorites() {
+    if (!confirm('お気に入りを全て消しますか？')) return;
+    localStorage.removeItem(FAV_KEY);
+    renderFavorites();
+    showToast('お気に入りを消しました');
+  }
+
+  function renderFavorites() {
+    const el   = document.getElementById('fav-list');
+    const favs = loadFavorites();
+    if (!favs.length) { el.innerHTML = '<div class="empty-msg">✿ 贔 屓 は ま だ あ り ま せ ん ✿</div>'; return; }
+    el.innerHTML = favs.map((f, i) => `
+      <div class="fav-item" style="animation-delay:${i * .045}s">
+        <span class="item-topic">【${esc(f.topic)}】${f.date ? ' ' + f.date : ''}</span>
+        <div class="item-meta">
+          <span class="item-score">${f.score}点</span>
+          <button class="btn-ghost danger" style="font-size:.72rem;padding:.22rem .6rem" onclick="removeFavorite(${i})">削除</button>
+        </div>
+        <span class="item-answer">${esc(f.answer)}</span>
+      </div>`).join('');
+  }
+
+  /* ── 履歴 ── */
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; }
+  }
+
+  function saveHistory(entry) {
+    const hist = loadHistory();
+    hist.unshift(entry);
+    if (hist.length > 50) hist.length = 50;
+    localStorage.setItem(HIST_KEY, JSON.stringify(hist));
+  }
+
+  function renderHistory() {
+    const el   = document.getElementById('history-list');
+    const hist = loadHistory();
+    if (!hist.length) { el.innerHTML = '<div class="empty-msg">✿ ま だ 記 録 が あ り ま せ ん ✿</div>'; return; }
+    const favs = loadFavorites();
+    el.innerHTML = hist.map((h, i) => {
+      const fav = favs.some(f => f.answer === h.answer && f.topic === h.topic);
+      return `
+        <div class="history-item" style="animation-delay:${i * .04}s">
+          <span class="item-topic">【${esc(h.topic)}】${h.date ? ' ' + h.date : ''}</span>
+          <div class="item-meta">
+            <span class="item-score">${h.score}点</span>
+            <button class="btn-fav-star ${fav ? 'lit' : ''}" onclick="toggleFavFromHistory(${i})" title="お気に入り">${fav ? '★' : '☆'}</button>
+          </div>
+          <span class="item-answer">${esc(h.answer)}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function confirmReset() {
+    if (!confirm('全ての履歴とスコアをリセットしますか？\nこの操作は取り消せません。')) return;
+    localStorage.removeItem(HIST_KEY);
+    renderHistory();
+    if (chart) { chart.destroy(); chart = null; }
+    ['stat-best','stat-avg'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('stat-count').textContent = '0';
+    showToast('リセットしました');
+  }
+
+  /* ── グラフ ── */
+  function renderGraph() {
+    const hist = loadHistory();
+
+    if (!hist.length) {
+      ['stat-best','stat-avg','stat-count'].forEach((id, i) =>
+        document.getElementById(id).textContent = i === 2 ? '0' : '—');
+    } else {
+      const scores = hist.map(h => h.score);
+      document.getElementById('stat-best').textContent  = Math.max(...scores);
+      document.getElementById('stat-avg').textContent   = Math.round(scores.reduce((a,b)=>a+b,0)/scores.length);
+      document.getElementById('stat-count').textContent = hist.length;
+    }
+
+    if (chart) { chart.destroy(); chart = null; }
+
+    const reversed = [...hist].reverse();
+    const labels   = reversed.map((_, i) => `#${i + 1}`);
+    const data     = reversed.map(h => h.score);
+
+    chart = new Chart(document.getElementById('score-chart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'スコア',
+          data,
+          borderColor: '#e8879f',
+          backgroundColor: ctx => {
+            const g = ctx.chart.ctx.createLinearGradient(0, 0, 0, 240);
+            g.addColorStop(0, 'rgba(232,135,159,.28)');
+            g.addColorStop(1, 'rgba(232,135,159,.02)');
+            return g;
+          },
+          borderWidth: 2.2,
+          pointBackgroundColor: data.map(s =>
+            s >= 80 ? '#c09028' : s >= 50 ? '#e8879f' : '#b0a0b8'),
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1.5,
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          tension: .42,
+          fill: true,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#fffef8',
+            borderColor: '#e8879f',
+            borderWidth: 1.5,
+            titleColor: '#c0506c',
+            bodyColor: '#5c3820',
+            padding: 10,
+            callbacks: { label: ctx => ` ${ctx.parsed.y} 点` },
+          },
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(232,135,159,.12)' },
+            ticks: { color: '#9a7050', font: { size: 11 } },
+          },
+          y: {
+            min: 0, max: 100,
+            grid: { color: 'rgba(232,135,159,.12)' },
+            ticks: { color: '#9a7050', font: { size: 11 }, stepSize: 20 },
+          },
+        },
+        animation: { duration: 800, easing: 'easeInOutQuart' },
+      },
+    });
+  }
+
+  /* ── ユーティリティ ── */
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  /* ── 初期化 ── */
+  renderHistory();
+  fetchTopic();
+</script>
+</body>
+</html>
