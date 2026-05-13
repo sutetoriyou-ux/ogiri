@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>大喜利道場 — かわいい着物</title>
+  <title>大喜利道場</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@400;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet" />
@@ -470,7 +470,36 @@
       line-height: 1;
     }
 
-    .result-actions { margin-top: 1rem; display: flex; justify-content: center; gap: .8rem; }
+    .result-actions { margin-top: 1rem; display: flex; justify-content: center; gap: .8rem; flex-wrap: wrap; }
+
+    /* ─── 見本回答 ─── */
+    .sample-box {
+      margin-top: 1rem;
+      background: var(--matcha-pale);
+      border: 1.5px solid rgba(90,140,98,.28);
+      border-radius: 12px;
+      padding: .85rem 1rem .85rem 1.5rem;
+      font-size: .9rem;
+      line-height: 1.85;
+      color: var(--ink-mid);
+      text-align: left;
+      position: relative;
+      animation: fadeUp .38s ease-out;
+    }
+    .sample-box::before {
+      content: '✿';
+      position: absolute; left: .45rem; top: .8rem;
+      font-size: .85rem;
+      color: var(--matcha-hi);
+      line-height: 1;
+    }
+    .sample-label {
+      font-size: .65rem;
+      letter-spacing: .32em;
+      color: var(--matcha);
+      margin-bottom: .4rem;
+    }
+    .sample-text { font-weight: 500; color: var(--ink); }
 
     /* ─── リスト共通 ─── */
     .list-controls { display: flex; justify-content: flex-end; gap: .6rem; margin-bottom: 1rem; }
@@ -616,7 +645,6 @@
     </svg>
 
     <h1 class="site-title">大喜利道場</h1>
-    <p class="site-sub">か わ い い 着 物</p>
 
     <!-- 揺れる花 -->
     <div class="blossom-row">
@@ -650,8 +678,7 @@
     <div class="card card-matcha">
       <div class="section-label" style="color:var(--matcha);"><span style="color:var(--matcha-hi)">✿</span> あ な た の 回 答</div>
       <div class="input-row">
-        <input type="text" id="answer-input" placeholder="面白い回答をどうぞ…" maxlength="200" autocomplete="off"
-               onkeydown="if(event.key==='Enter')submitAnswer()" />
+        <input type="text" id="answer-input" placeholder="面白い回答をどうぞ…" maxlength="200" autocomplete="off" />
         <button class="btn-voice" id="btn-voice" title="音声入力" onclick="toggleVoice()">🎤</button>
       </div>
       <button class="btn-submit" id="btn-submit" onclick="submitAnswer()">採　点　す　る</button>
@@ -675,6 +702,11 @@
         <div class="result-comment" id="result-comment"></div>
         <div class="result-actions">
           <button class="btn-gold" id="btn-fav-result" onclick="toggleFavResult()">☆ お気に入り</button>
+          <button class="btn-gold" id="btn-sample" onclick="fetchSample()">📖 見本を見る</button>
+        </div>
+        <div id="sample-box" style="display:none" class="sample-box">
+          <div class="sample-label">見 本 の 回 答</div>
+          <div class="sample-text" id="sample-text"></div>
         </div>
       </div>
     </div>
@@ -873,6 +905,13 @@
 
     panel.classList.add('show');
 
+    /* 見本をリセット */
+    document.getElementById('sample-box').style.display = 'none';
+    const sampleBtn = document.getElementById('btn-sample');
+    sampleBtn.textContent = '📖 見本を見る';
+    sampleBtn.onclick     = fetchSample;
+    sampleBtn.disabled    = false;
+
     /* アーク色（パステルテーマ） */
     if (score >= 80) {
       arc.style.stroke = '#c09028';
@@ -920,6 +959,46 @@
     if (s >= 50) return '🙂 まずまず';
     if (s >= 30) return '😅 修行が必要';
     return '💦 出直してこい';
+  }
+
+  /* ── 見本回答 ── */
+  async function fetchSample() {
+    const btn  = document.getElementById('btn-sample');
+    const box  = document.getElementById('sample-box');
+    const text = document.getElementById('sample-text');
+    if (!currentTopic) return;
+
+    btn.disabled    = true;
+    btn.textContent = '考 え 中 …';
+    box.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'sample_answer', topic: currentTopic }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const { sample } = await res.json();
+      text.textContent  = sample;
+      box.style.display = 'block';
+      btn.textContent   = '📖 見本を隠す';
+      btn.onclick       = toggleSample;
+    } catch (err) {
+      showToast('エラー: ' + err.message);
+      btn.textContent = '📖 見本を見る';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function toggleSample() {
+    const btn = document.getElementById('btn-sample');
+    const box = document.getElementById('sample-box');
+    const shown = box.style.display !== 'none';
+    box.style.display = shown ? 'none' : 'block';
+    btn.textContent   = shown ? '📖 見本を見る' : '📖 見本を隠す';
+    if (shown) btn.onclick = fetchSample;
   }
 
   /* ── お気に入り ── */

@@ -60,6 +60,28 @@ commentは採点理由や面白ポイントを30〜60文字の日本語で書い
       });
     }
 
+    if (action === "sample_answer") {
+      if (!topic) {
+        return res.status(400).json({ error: "topic is required" });
+      }
+
+      const message = await client.messages.create({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 256,
+        messages: [
+          {
+            role: "user",
+            content: `大喜利のお題に対して、笑えるお手本の回答を1つ考えてください。
+
+お題：${topic}
+
+回答だけを返してください（説明や前置きは不要）。`,
+          },
+        ],
+      });
+      return res.status(200).json({ sample: message.content[0].text.trim() });
+    }
+
     return res.status(400).json({ error: "Invalid action" });
   } catch (err) {
     console.error(err);
